@@ -11,12 +11,12 @@ using Yoke.Logic;
 namespace Yoke
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    [BepInDependency(Hub.Guid, "^2.0.0")] // RestraintHub 2: the panel (U), PutOn / TakeOff, mission settings
+    [BepInDependency(Hub.Guid, "^2.5.0")] // RestraintHub 2.5 (shipped with FMF): FMF's screen (U), PutOn / TakeOff, mission settings
     public sealed class Plugin : BasePlugin
     {
         public const string PluginGuid = "FlanderDev.SFM.Yoke";
         public const string PluginName = "Yoke";
-        public const string PluginVersion = "2.0.0";
+        public const string PluginVersion = "3.0.0";
         private const string ModelResource = "Yoke.assets.yoke.ykm";
 
         internal static ManualLogSource Logger;
@@ -30,7 +30,7 @@ namespace Yoke
         public override void Load()
         {
             Logger = Log;
-            RingLabel = Config.Bind("General", "RingLabel", "Yoke", "Name in the restraint panel.");
+            RingLabel = Config.Bind("General", "RingLabel", "Yoke", "Name on FMF's Restraints / Placed tab.");
             AttemptSeconds = Config.Bind("Unlock", "AttemptSeconds", 4.5f, new ConfigDescription(
                 "Seconds of holding the interact key (F) per attempt to struggle free.", new AcceptableValueRange<float>(0.5f, 30f)));
             SuccessChance = Config.Bind("Unlock", "SuccessChance", 1f, new ConfigDescription(
