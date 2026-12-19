@@ -11,7 +11,7 @@ using Yoke.Logic;
 namespace Yoke
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    [BepInDependency(Hub.Guid, "^2.5.0")] // RestraintHub 2.5 (shipped with FMF): FMF's screen (U), PutOn / TakeOff, mission settings
+    [BepInDependency(Hub.Guid, "^2.7.0")] // RestraintHub 2.7 (shipped with FMF; link connectors came in 2.7): FMF's screen (U), PutOn / TakeOff, mission settings
     public sealed class Plugin : BasePlugin
     {
         public const string PluginGuid = "FlanderDev.SFM.Yoke";
@@ -85,6 +85,12 @@ namespace Yoke
                 OnSave = Patches.Save,
                 OnLoad = Patches.Load,
                 OnNewGame = () => YokeController.Instance?.OnNewGame(),
+                // RestraintHub 2.7: where FMF's links hook to it (measured on her 2026-12-19; Bone = the model part).
+                Connectors = new[]
+                {
+                    new Connector { Id = "left", Label = () => "Yoke (left wrist)", Bone = () => LinkPart("/Yoke/CuffL"), Capacity = 2 },
+                    new Connector { Id = "right", Label = () => "Yoke (right wrist)", Bone = () => LinkPart("/Yoke/CuffR"), Capacity = 2 },
+                },
                 Holds = BodyParts.Neck | BodyParts.Arms,
                 IsWorn = () => YokeController.Instance != null && YokeController.Instance.Machine.Worn,
                 // Like handcuffs: walking and crouching stay, no running, nothing that needs her hands, no pose skills.
@@ -112,6 +118,20 @@ namespace Yoke
             using Stream s = typeof(Plugin).Assembly.GetManifestResourceStream(ModelResource)
                              ?? throw new FileNotFoundException("embedded resource " + ModelResource + " missing");
             return YokeModel.Read(s);
+        }
+
+        // --- links (RestraintHub 2.7): points FMF's chains, ropes and leashes hook to while it is worn ----------------------------
+        private static readonly System.Collections.Generic.Dictionary<string, UnityEngine.Transform> _linkParts =
+            new System.Collections.Generic.Dictionary<string, UnityEngine.Transform>();
+
+        /// <summary>A part of the model by its path (found once, again after a rebuild); null while it is not there.</summary>
+        private static UnityEngine.Transform LinkPart(string path)
+        {
+            if (_linkParts.TryGetValue(path, out var t) && t != null) return t;
+            var go = UnityEngine.GameObject.Find(path);
+            t = go == null ? null : go.transform;
+            _linkParts[path] = t;
+            return t;
         }
     }
 }

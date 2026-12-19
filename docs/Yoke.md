@@ -121,3 +121,8 @@ arm misses its elbow); `game get Yoke.YokeController::NeckDeg` (the neck ring's 
 - The neck ring and the rods meet at a ball joint the model does not show; turned far, the knobs leave the bar's straight line.
 - The hands keep the animation's angle at the wrist (they bend inward a little).
 - The neck size is an estimate (7 % of the spine for the ring; the yoke's size still uses 12 %, so the cuffs' spacing did not change).
+
+## Links (RestraintHub 2.7, 2026-12-19, L3)
+`Wearable.Connectors` (in `Plugin.cs`): both wrist cuffs - FMF's links hook there while it is worn. Each point is a part of the model (or her
+bone), found by path once and again after a rebuild; positions measured on her through FMF (`LinkDebug.Parts`). Checked in FMF's
+dev copy: the points listed while worn and gone when taken off (FMF unhooks a link whose end is gone after 1 s).
